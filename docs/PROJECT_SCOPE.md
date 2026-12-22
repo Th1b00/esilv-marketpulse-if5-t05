@@ -6,7 +6,6 @@
 - School: ESILV — Financial Engineering
 - Team: IF5-T05
 - Date: December 22, 2026
-- Status: Initial specification — pending instructor approval
 - Repository: https://github.com/Th1b00/esilv-marketpulse-if5-t05
 
 ## 2. Team members
