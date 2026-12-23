@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.data.loader import load_prices
 
@@ -21,3 +22,18 @@ def test_load_prices(monkeypatch):
         "benchmark",
     ]
     assert source == "yahoo"
+
+
+def test_load_prices_fallback(monkeypatch):
+    def mock_download(*args, **kwargs):
+        raise RuntimeError("Network unavailable")
+
+    monkeypatch.setattr("src.data.loader.yf.download", mock_download)
+
+    with pytest.warns(RuntimeWarning):
+        prices, source = load_prices()
+
+    assert source == "sample"
+    assert not prices.empty
+    assert prices.shape[1] == 3
+    assert not prices.isna().any().any()
