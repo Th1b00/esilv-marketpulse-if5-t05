@@ -56,10 +56,6 @@ Comparing these companies provides an opportunity to study how two
 different asset management business models perform relative to the
 broader US equity market.
 
-Apple (AAPL) is excluded in accordance with the project requirements.
-
-Instructor approval: Pending.
-
 ## 5. Financial research question
 
 How do BlackRock and Blackstone perform relative to the S&P 500 over
