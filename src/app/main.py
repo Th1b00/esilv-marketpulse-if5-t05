@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 
 from src.analytics.performance import normalize_base_100
+from src.app.components import create_kpi_cards
 from src.data.data_format import load_data
 
 DATA_PATH = "data/sample_prices.csv"
@@ -80,6 +81,11 @@ app.layout = html.Main(
         html.H2("Performance"),
         html.Label("Select a period", htmlFor="period-selector"),
         dcc.Dropdown(id="period-selector", options=PERIOD_OPTIONS, value=0, clearable=False),
+        html.Div(
+            id="kpi-cards",
+            style={"display": "flex", "flexWrap": "wrap", "gap": "12px", "marginTop": "16px"},
+        ),
+        html.P("%: performance over the period. pp: percentage points versus the benchmark."),
         dcc.Graph(id="performance-chart"),
     ],
     style={"fontFamily": "Arial", "maxWidth": "900px", "margin": "auto", "padding": "24px"},
@@ -90,6 +96,12 @@ app.layout = html.Main(
 def update_chart(months):
     """Filter the prices first, then normalize them again from 100."""
     return create_figure(filter_period(prices, months))
+
+
+@app.callback(Output("kpi-cards", "children"), Input("period-selector", "value"))
+def update_kpis(months):
+    """Recalculate the KPIs for the selected period."""
+    return create_kpi_cards(filter_period(prices, months))
 
 
 if __name__ == "__main__":
