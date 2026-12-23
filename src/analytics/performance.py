@@ -20,3 +20,11 @@ def normalize_base_100(prices: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Price data is empty")
 
     return prices.div(prices.iloc[0]) * 100
+
+
+def relative_performance(prices: pd.DataFrame) -> pd.DataFrame:
+    """Calculate outperformance against the benchmark in percentage points."""
+    performance = cumulative_performance(prices)
+    benchmark = performance["benchmark"]
+
+    return performance.drop(columns="benchmark").sub(benchmark, axis=0) * 100
