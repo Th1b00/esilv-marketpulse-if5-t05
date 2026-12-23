@@ -1,14 +1,59 @@
 """MarketPulse dashboard: application entry point."""
 
-from dash import Dash, html
+import pandas as pd
+import plotly.graph_objects as go
+from dash import Dash, Input, Output, dcc, html
 
+from src.analytics.performance import normalize_base_100
 from src.data.data_format import load_data
 
 DATA_PATH = "data/sample_prices.csv"
 
+SERIES_NAMES = {
+    "instrument_a": "BlackRock (BLK)",
+    "instrument_b": "Blackstone (BX)",
+    "benchmark": "S&P 500 (^GSPC)",
+}
+
+# Number of months to display for each choice (0 means the full period).
+PERIOD_OPTIONS = [
+    {"label": "1 month", "value": 1},
+    {"label": "3 months", "value": 3},
+    {"label": "6 months", "value": 6},
+    {"label": "Full period", "value": 0},
+]
+
 rows = load_data(DATA_PATH)
 start_date = rows[0]["date"]
 end_date = rows[-1]["date"]
+
+prices = pd.DataFrame(rows).set_index("date")
+prices.index = pd.to_datetime(prices.index)
+
+
+def filter_period(data, months):
+    """Keep the last given number of months, or everything if months is 0."""
+    if months == 0:
+        return data
+    start = data.index[-1] - pd.DateOffset(months=months)
+    return data.loc[data.index >= start]
+
+
+def create_figure(selected_prices):
+    """Return the base-100 chart of the three series."""
+    normalized = normalize_base_100(selected_prices)
+    figure = go.Figure()
+    for column, name in SERIES_NAMES.items():
+        figure.add_trace(go.Scatter(x=normalized.index, y=normalized[column], name=name))
+    figure.update_layout(
+        title="Comparative performance (sample data)",
+        xaxis_title="Date",
+        yaxis_title="Performance (base 100)",
+        legend_title="Series",
+        hovermode="x unified",
+    )
+    return figure
+
 
 app = Dash(__name__, title="MarketPulse")
 
@@ -27,14 +72,25 @@ app.layout = html.Main(
         html.H2("Data"),
         html.Ul(
             [
-                html.Li(f"Period: {start_date} to {end_date}"),
+                html.Li(f"Available period: {start_date} to {end_date}"),
                 html.Li("Frequency: Daily (1d)"),
                 html.Li("Source: sample data (fictional, not real market prices)"),
             ]
         ),
+        html.H2("Performance"),
+        html.Label("Select a period", htmlFor="period-selector"),
+        dcc.Dropdown(id="period-selector", options=PERIOD_OPTIONS, value=0, clearable=False),
+        dcc.Graph(id="performance-chart"),
     ],
     style={"fontFamily": "Arial", "maxWidth": "900px", "margin": "auto", "padding": "24px"},
 )
+
+
+@app.callback(Output("performance-chart", "figure"), Input("period-selector", "value"))
+def update_chart(months):
+    """Filter the prices first, then normalize them again from 100."""
+    return create_figure(filter_period(prices, months))
+
 
 if __name__ == "__main__":
     app.run(debug=True)
