@@ -12,3 +12,11 @@ def cumulative_performance(prices: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Price data is empty")
 
     return prices.div(prices.iloc[0]) - 1
+
+
+def normalize_base_100(prices: pd.DataFrame) -> pd.DataFrame:
+    """Normalize historical prices to a starting value of 100."""
+    if prices.empty:
+        raise ValueError("Price data is empty")
+
+    return prices.div(prices.iloc[0]) * 100
